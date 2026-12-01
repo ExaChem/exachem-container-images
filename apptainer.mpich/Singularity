@@ -13,6 +13,7 @@ MAINTAINER  Edoardo Apra <edoardo.apra@pnnl.gov>
 specs /opt
 autogen.sh /opt
 install-autotools.sh /opt
+autoconf-2.71.tar.xz /opt
 
 %setup
     #!/bin/bash
@@ -442,7 +443,7 @@ fi
 && rm -f cpi.x \
 && mpicc cpi.c -o cpi.x \
 && ./cpi.x < /dev/null \
-&& wget --progress=dot:giga https://raw.githubusercontent.com/edoapra/exachem-container-images/main/apptainer.mpich/autoconf-2.71.tar.xz && tar -xf autoconf-2.71.tar.xz \
+&&  tar -xf /opt/autoconf-2.71.tar.xz \
 && cd autoconf-2.71/ && ./configure --prefix=/usr && make -j3 && make -j3 install \
 && echo autoconf $(autoconf --version) \
 && echo GA_RUNTIME is $GA_RUNTIME  \
