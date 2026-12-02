@@ -40,14 +40,14 @@ libtool-2.4.4.tar.gz /opt
     bash -c "if [[ -z '${ELPA}' ]]; then echo 'ELPA=y ' >> ${SINGULARITY_ROOTFS}/elpa.txt ; else echo 'ELPA is ${ELPA}'; echo 'ELPA=${ELPA} ' >> ${SINGULARITY_ROOTFS}/elpa.txt ; fi"
     ls -lrt ${CACHEDIR} || true
     ls -la  ${CACHEDIR}/ || true
-    ls -la  ${CACHEDIR}/mpich || true
-    ls -la  ${CACHEDIR}/mpich/lib || true
-    ls -la  ${CACHEDIR}/mpich/bin || true
+    ls -la  ${CACHEDIR}/mpi || true
+    ls -la  ${CACHEDIR}/mpi/lib || true
+    ls -la  ${CACHEDIR}/mpi/bin || true
     ls -la  ${CACHEDIR}/pmix || true
     ls -la  ${CACHEDIR}/libint.tar.bz2 || true
     ls -la  ${CACHEDIR}/libxc.tar.bz2 || true
     ls -la  ${CACHEDIR}/libelpa.tar.bz2 || true
-    bash -c "if [[  -f ${CACHEDIR}/mpich/lib/libmpi.so ]]; then mkdir -p ${SINGULARITY_ROOTFS}/opt ;rsync -a ${CACHEDIR}/mpich ${SINGULARITY_ROOTFS}/opt/. ; echo mpich cache fetched ;fi"
+    bash -c "if [[  -f ${CACHEDIR}/mpi/lib/libmpi.so ]]; then mkdir -p ${SINGULARITY_ROOTFS}/opt ;rsync -a ${CACHEDIR}/mpi ${SINGULARITY_ROOTFS}/opt/. ; echo mpi cache fetched ;fi"
     bash -c "if [[  -f ${CACHEDIR}/pmix/etc/pmix-mca-params.conf ]]; then mkdir -p ${SINGULARITY_ROOTFS}/opt ;rsync -a ${CACHEDIR}/pmix ${SINGULARITY_ROOTFS}/opt/. ; echo pmix cache fetched ;fi"
     bash -c "if [[  -f ${CACHEDIR}/libint.tar.bz2 ]]; then cd ${SINGULARITY_ROOTFS}/ ; tar xvjf ${CACHEDIR}/libint.tar.bz2; echo libint cache fetched ;fi"
     bash -c "if [[  -f ${CACHEDIR}/libxc.tar.bz2 ]]; then cd ${SINGULARITY_ROOTFS}/ ; tar xvjf ${CACHEDIR}/libxc.tar.bz2; echo libxc cache fetched ;fi"
@@ -76,7 +76,7 @@ export `cat ./ofi.txt`
 export `cat ./scalapack.txt`
 export `cat ./elpa.txt`
 export `cat ./gpu.txt`
-export MPICH_DIR=/opt/mpich
+export MPICH_DIR=/opt/mpi
 export MPICH_AURORA="4.3.0" 
 export PMIX_VERSION="4.2.9" 
 echo MPICH is $MPICH
@@ -277,14 +277,14 @@ apt-get  -y install cuda-nvcc-${CUDA_VERSION_MAJOR}-${CUDA_VERSION_MINOR} cuda-c
 && echo 'CC -v ' `$CC --version`  \
 && echo 'CXX -v ' `$CXX --version` || { echo "CXX not installed"; exit  1; } \
 && apt-get clean  \
-&& echo 'ls -l /opt/mpich/lib/libmpi.a' $(ls -l /opt/mpich/lib/libmpi.a) || true  \
+&& echo 'ls -l /opt/mpi/lib/libmpi.a' $(ls -l /opt/mpi/lib/libmpi.a) || true  \
 && echo FC is $FC
 
 export MYROOT=/
 if [ $FC = gfortran ]; then
     export mpich_options=$mpich_options' FFLAGS=-fallow-argument-mismatch  FCFLAGS=-fallow-argument-mismatch '
 fi 
-if [ ! -f /opt/mpich/lib/libmpi.a ]; then
+if [ ! -f /opt/mpi/lib/libmpi.a ]; then
     wget --progress=dot:giga https://github.com/Cray-HPE/xpmem/tarball/master -O xpmem.tar.gz 
     tar xzf xpmem.tar.gz 
     rm xpmem.tar.gz 
@@ -439,7 +439,7 @@ fi
 && mpicc cpi.c -o cpi.x \
 && echo 'first cpi.x run' \
 && ./cpi.x < /dev/null \
-&& sed -i 's/final_cflags=\" \"/final_cflags=\" -Wno-implicit-function-declarations \"/' /opt/mpich/bin/mpicc \
+&& sed -i 's/final_cflags=\" \"/final_cflags=\" -Wno-implicit-function-declarations \"/' /opt/mpi/bin/mpicc \
 && if [ $(command -v mpicc) ]; then echo mpicc present; else echo mpicc missing; exit 1; fi  \
 && echo "which mpicc is" $(which mpicc)  \
 && echo "mpicc -show is " $(mpicc -show)  || { tail -700 $mpich_prefix/config.log ;echo "mpi compilation failed"; exit 1; } \
@@ -577,7 +577,7 @@ fi
 
 #cd /data
 %environment
-export MPICH_DIR=/opt/mpich
+export MPICH_DIR=/opt/mpi
 export SINGULARITY_MPICH_DIR=$MPICH_DIR
 export CUDA_VERSION_MAJOR=12 
 export CUDA_VERSION_MINOR=8
