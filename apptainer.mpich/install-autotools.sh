@@ -74,7 +74,7 @@ cd ${TOP}
 TOOL=m4
 TOOL_VERSION=$M4_VERSION
 TDIR=${TOOL}-${TOOL_VERSION}
-FILE=${TDIR}.tar.gz
+FILE=/opt/${TDIR}.tar.gz
 BIN=${TOP}/bin/${TOOL}
 URL=https://github.com/exachem/exachem-container-images/blob/main/apptainer.mpich/${FILE}?raw=true
 if [ -f ${FILE} ] ; then
@@ -112,7 +112,7 @@ cd ${TOP}
 TOOL=autoconf
 TOOL_VERSION=$AUTOCONF_VERSION
 TDIR=${TOOL}-${TOOL_VERSION}
-FILE=${TDIR}.tar.gz
+FILE=/opt/${TDIR}.tar.gz
 BIN=${TOP}/bin/${TOOL}
 URL=https://github.com/exachem/exachem-container-images/blob/main/apptainer.mpich/${FILE}?raw=true
 if [ ! -f ${FILE} ] ; then
@@ -164,14 +164,14 @@ cd ${TOP}
 TOOL=automake
 TOOL_VERSION=$AUTOMAKE_VERSION
 TDIR=${TOOL}-${TOOL_VERSION}
-FILE=${TDIR}.tar.gz
+FILE=/opt/${TDIR}.tar.gz
 BIN=${TOP}/bin/${TOOL}
 URL=https://github.com/exachem/exachem-container-images/blob/main/apptainer.mpich/${FILE}?raw=true
-if [ ! -f ${FILE} ] ; then
-    ${download} ${FILE} ${URL}
-else
-    echo ${FILE} already exists! Using existing copy.
-fi
+#if [ ! -f ${FILE} ] ; then
+#    ${download} ${FILE} ${URL}
+#else
+#    echo ${FILE} already exists! Using existing copy.
+#fi
 if [ ! -d ${TDIR} ] ; then
     echo Unpacking ${FILE}
     tar -xzf ${FILE}
@@ -204,7 +204,7 @@ cd ${TOP}
 TOOL=libtool
 TOOL_VERSION=$LIBTOOL_VERSION
 TDIR=${TOOL}-${TOOL_VERSION}
-FILE=${TDIR}.tar.gz
+FILE=/opt/${TDIR}.tar.gz
 BIN=${TOP}/bin/${TOOL}
 URL=https://github.com/exachem/exachem-container-images/blob/main/apptainer.mpich/${FILE}?raw=true
 if [ ! -f ${FILE} ] ; then

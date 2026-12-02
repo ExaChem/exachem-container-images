@@ -14,6 +14,10 @@ specs /opt
 autogen.sh /opt
 install-autotools.sh /opt
 autoconf-2.71.tar.xz /opt
+automake-1.15.tar.gz /opt
+m4-1.4.19.tar.gz /opt
+autoconf-2.69.tar.gz /opt
+libtool-2.4.4.tar.gz /opt
 
 %setup
     #!/bin/bash
