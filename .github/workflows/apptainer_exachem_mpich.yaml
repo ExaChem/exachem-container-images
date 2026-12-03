@@ -290,8 +290,8 @@ jobs:
       if: steps.setup-cache.outputs.cache-hit == 'true'
       run: |
         ls -lart ~/cache
-        if [[ -f ~/cache/mpich/lib/libmpi.a ]]; then \
-        echo "mpich cache present" ; \
+        if [[ -f ~/cache/mpi/lib/libmpi.a ]]; then \
+        echo "mpi cache present" ; \
         fi
         if [[ -f ~/pmix/etc/pmix-mca-params.conf ]]; then
         echo "pmix cache present" ; \
