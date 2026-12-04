@@ -64,6 +64,7 @@ maxsteps.patch       /opt
     bash -c "if [[  -f ${CACHELIBINTDIR}/libint-2.13.1.tar.xz ]]; then cp ${CACHELIBINTDIR}/libint-2.13.1.tar.xz ${SINGULARITY_ROOTFS}/opt/.; echo libint source tar cache fetched ;fi"
     bash -c "if [[  -f ${CACHELIBINTDIR}/elpa-2026.02.002.tar.gz ]]; then cp ${CACHELIBINTDIR}/elpa-2026.02.002.tar.gz ${SINGULARITY_ROOTFS}/opt/.; echo elpa source tar cache fetched ;fi"
     bash -c "if [[  -f ${CACHELIBINTDIR}/eigen.tar.gz ]]; then cp ${CACHELIBINTDIR}/eigen.tar.gz ${SINGULARITY_ROOTFS}/opt/.; echo eigen source tar cache fetched ;fi"
+    bash -c "if [[  -f ${CACHELIBINTDIR}/knem-1.1.4.tar.gz ]]; then cp ${CACHELIBINTDIR}/knem-1.1.4.tar.gz ${SINGULARITY_ROOTFS}/opt/.; echo knem source tar cache fetched ;fi"
     ls -lrta ${SINGULARITY_ROOTFS}/opt  ||true
 
 %post 
@@ -370,7 +371,8 @@ if [ ! -f /opt/mpi/include/knem_io.h ]; then
     echo ktag is $ktag
     ls /lib/modules/$ktag  || true
     #wget https://gitlab.inria.fr/knem/knem/uploads//4a43e3eb860cda2bbd5bf5c7c04a24b6/knem-$knem.tar.gz -O - | tar xzf -
-    wget https://web.archive.org/web/20260115013445/https://gitlab.inria.fr/knem/knem/uploads//4a43e3eb860cda2bbd5bf5c7c04a24b6/knem-1.1.4.tar.gz -O - | tar xzf -
+    #wget https://web.archive.org/web/20260115013445/https://gitlab.inria.fr/knem/knem/uploads//4a43e3eb860cda2bbd5bf5c7c04a24b6/knem-1.1.4.tar.gz -O - | tar xzf -
+    tar xzf /opt/knem-1.1.4.tar.gz
     cd knem-$knem
     echo 'ktag is $ktag'
     ./configure --prefix=$OMPI_DIR --with-linux-build=/lib/modules/$ktag/build --with-linux-release=$ktag
