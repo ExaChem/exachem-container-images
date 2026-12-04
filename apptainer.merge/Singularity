@@ -5,6 +5,7 @@ MAINTAINER  Edoardo Apra <edoardo.apra@pnnl.gov>
 
 %arguments
    UBUNTU_VERSION=jammy
+   GH_TOKEN=
 
 %files
 specs /opt
@@ -70,6 +71,9 @@ maxsteps.patch       /opt
 
 echo "$(readlink /proc/$$/exe) is the shell in use"
 #
+echo "1 GH_TOKEN is" $(env|egrep -i GH_TOKEN )
+export GH_TOKEN="{{ GH_TOKEN }}"
+echo "2 GH_TOKEN is" $(env|egrep -i GH_TOKEN )
 export `cat ./gpu.txt`
 bash -o  pipefail -c "if [[ $(echo $GPU | cut -c 1-3)  == 'amd' ]]; then echo gpus is amd;
 echo 'ROCM_VERSION='`echo $GPU | cut -c 16-` > rocm_version.txt ;
@@ -254,13 +258,14 @@ cd /
 pwd 
 apt-get -y update 
 apt-get -y install -y tzdata git moreutils  wget rsync  sudo ca-certificates
-wget https://github.com/moparisthebest/static-curl/releases/download/v8.1.2/curl-amd64 -O /usr/bin/curl
+echo "GH_TOKEN is" $(env|egrep -i GH_TOKEN )
+wget --header "Authorization: Bearer $GH_TOKEN"  https://github.com/moparisthebest/static-curl/releases/download/v8.1.2/curl-amd64 -O /usr/bin/curl
 chmod +x /usr/bin/curl
 echo ca_certificate=/etc/ssl/certs/ca-certificates.crt >  ~/.wgetrc
 echo        "cacert=/etc/ssl/certs/ca-certificates.crt" >> ~/.curlrc
 export CMAKE_VER=3.29.5
 export CMAKE_VER=3.31.11
-curl -LJO https://github.com/Kitware/CMake/releases/download/v"$CMAKE_VER"/cmake-"$CMAKE_VER"-linux-x86_64.tar.gz && tar xzf cmake-"$CMAKE_VER"-linux-x86_64.tar.gz
+curl -H "Authorization: Bearer $GH_TOKEN" -LJO https://github.com/Kitware/CMake/releases/download/v"$CMAKE_VER"/cmake-"$CMAKE_VER"-linux-x86_64.tar.gz && tar xzf cmake-"$CMAKE_VER"-linux-x86_64.tar.gz
 export PATH=/cmake-"$CMAKE_VER"-linux-x86_64/bin:$PATH
 apt-get -y install -y  gfortran
 pwd
@@ -364,7 +369,8 @@ if [ ! -f /opt/mpi/include/knem_io.h ]; then
     export ktag=$(dpkg-query -s linux-headers-generic|egrep Dep|cut -d " " -f 2 | sed -e s'/linux-headers-//')
     echo ktag is $ktag
     ls /lib/modules/$ktag  || true
-    wget https://gitlab.inria.fr/knem/knem/uploads//4a43e3eb860cda2bbd5bf5c7c04a24b6/knem-$knem.tar.gz -O - | tar xzf - 
+    #wget https://gitlab.inria.fr/knem/knem/uploads//4a43e3eb860cda2bbd5bf5c7c04a24b6/knem-$knem.tar.gz -O - | tar xzf -
+    wget https://web.archive.org/web/20260115013445/https://gitlab.inria.fr/knem/knem/uploads//4a43e3eb860cda2bbd5bf5c7c04a24b6/knem-1.1.4.tar.gz -O - | tar xzf -
     cd knem-$knem
     echo 'ktag is $ktag'
     ./configure --prefix=$OMPI_DIR --with-linux-build=/lib/modules/$ktag/build --with-linux-release=$ktag
@@ -376,7 +382,7 @@ fi
 #installing xpmem
 echo 'ls -l /opt/mpi/lib/libxpmem.so' $(ls -l /opt/mpi/lib/libxpmem.so) || true
 if [ ! -f /opt/mpi/lib/libxpmem.so ]; then
-    wget --progress=dot:giga https://github.com/Cray-HPE/xpmem/tarball/master -O xpmem.tar.gz 
+    wget --header "Authorization: Bearer $GH_TOKEN" --progress=dot:giga https://github.com/Cray-HPE/xpmem/tarball/master -O xpmem.tar.gz 
     tar xzf xpmem.tar.gz 
     rm xpmem.tar.gz 
     cd Cray-HPE-xpmem* 
@@ -392,10 +398,10 @@ if [ $UCX != "N" ]; then
     echo 'ls -l /opt/mpi/lib/libuct.so' $(ls -l /opt/mpi/lib/libuct.so) || true 
     if [ ! -f /opt/mpi/lib/libuct.so ]; then  
 	$FC --version 
-	wget --progress=dot:giga  https://github.com/openucx/ucx/releases/download/$UCXVTAG/ucx-$UCX.tar.gz -O - | tar xzf - 
+	wget --header "Authorization: Bearer $GH_TOKEN" --progress=dot:giga  https://github.com/openucx/ucx/releases/download/$UCXVTAG/ucx-$UCX.tar.gz -O - | tar xzf - 
 	cd ucx-$UCX 
-	wget https://raw.githubusercontent.com/edoapra/nwchem-singularity/master/nwchem-dev.ompi41x.ifx/ucx_malloc.patch 
-	wget https://raw.githubusercontent.com/edoapra/nwchem-singularity/master/nwchem-dev.ompi5x/ucx1181_malloc.patch 
+	wget --header "Authorization: Bearer $GH_TOKEN" https://raw.githubusercontent.com/edoapra/nwchem-singularity/master/nwchem-dev.ompi41x.ifx/ucx_malloc.patch 
+	wget --header "Authorization: Bearer $GH_TOKEN" https://raw.githubusercontent.com/edoapra/nwchem-singularity/master/nwchem-dev.ompi5x/ucx1181_malloc.patch 
 	if [ $UCX = 1.14.1 ] || [ $UCX = 1.15.0 ] || [ $UCX = 1.16.0 ]; then
 	    patch -p0 < ./ucx_malloc.patch
 	else
@@ -449,13 +455,13 @@ if [ $OFI != "N" ]; then
 	else
 	    if [ ${OFI} = git ]; then
 		export COMMIT=c3420a7402a10f5fe3f475ac5eb39b3f2837f8d1
-		wget  --progress=dot:giga https://github.com/ofiwg/libfabric/archive/$COMMIT.tar.gz -O - | tar --no-same-owner xzf -
+		wget --header "Authorization: Bearer $GH_TOKEN" --progress=dot:giga https://github.com/ofiwg/libfabric/archive/$COMMIT.tar.gz -O - | tar --no-same-owner xzf -
 		ls -lrt 
 		mv libfabric-$COMMIT libfabric-git 
 		cd libfabric-git && sh autogen.sh;
 		apt-get install -y libconfig-dev libsensors-dev libuv1-dev libfuse-dev libyaml-dev libjson-c-dev libcurl4-openssl-dev  
 	    else
-		wget --progress=dot:giga  https://github.com/ofiwg/libfabric/releases/download/v$OFI/libfabric-$OFI.tar.bz2 -O - | tar --no-same-owner  -xjf -
+		wget --header "Authorization: Bearer $GH_TOKEN" --progress=dot:giga  https://github.com/ofiwg/libfabric/releases/download/v$OFI/libfabric-$OFI.tar.bz2 -O - | tar --no-same-owner  -xjf -
 		#	    export libfabric_options=' '
 	    fi 
 	    cd  $ORGPWD ; echo 'pwd ' $(pwd) ;ls -lrta 
@@ -474,7 +480,7 @@ echo ucx_or_ofi is $ucx_or_ofi
 cd $ORGPWD
 if [ $PMIX != "N" ]; then
     if [ ! -f /opt/mpi/lib/libpmix.so ]; then
-	wget https://github.com/openpmix/openpmix/releases/download/v${PMIX}/pmix-${PMIX}.tar.gz 
+	wget --header "Authorization: Bearer $GH_TOKEN" https://github.com/openpmix/openpmix/releases/download/v${PMIX}/pmix-${PMIX}.tar.gz 
 	tar xzf pmix-${PMIX}.tar.gz 
 	cd pmix-${PMIX} 
 	./configure --prefix=${MPI_DIR} || { echo "PMIX configuration Failure"; exit 1; }
@@ -491,7 +497,7 @@ if [ -n "${OMPI+1}" ]; then
     if [ ! -f /opt/mpi/lib/libmpi.so ]; then
 	wget  --progress=dot:giga https://download.open-mpi.org/release/open-mpi/v$ompi_major.$ompi_minor/openmpi-$OMPI.tar.gz  -O - | tar xzf -
 	cd $ompi_prefix                                                       
-	wget https://github.com/open-mpi/ompi/commit/ed05f15b1790899ce9c2f77782f7b67bfb396854.patch -O sshmem_base.patch 
+	wget --header "Authorization: Bearer $GH_TOKEN" https://github.com/open-mpi/ompi/commit/ed05f15b1790899ce9c2f77782f7b67bfb396854.patch -O sshmem_base.patch 
 	if [ $OMPI = 4.1.8 ]; then patch -p1 < sshmem_base.patch ; fi 
 	./configure  --prefix=${MPI_DIR} \
 	$ucx_or_ofi   \
@@ -535,7 +541,7 @@ if [ -n "${MPICH+1}" ]; then
 	wget  --progress=dot:giga https://www.mpich.org/static/downloads/${MPICH_VERSION}/mpich-${MPICH_VERSION}.tar.gz  -O - | tar xzf -   
 	cd $mpich_prefix
 	if [ $mpich_major = '3' ]; then
-	    wget https://raw.githubusercontent.com/pmodels/mpich/refs/tags/v4.3.2/src/pm/hydra/lib/tools/bootstrap/external/slurm_query_node_list.c 
+	    wget --header "Authorization: Bearer $GH_TOKEN" https://raw.githubusercontent.com/pmodels/mpich/refs/tags/v4.3.2/src/pm/hydra/lib/tools/bootstrap/external/slurm_query_node_list.c 
 	    mv slurm_query_node_list.c src/pm/hydra/tools/bootstrap/external/slurm_query_node_list.c
 	    echo 'mpich 3 autotools ' 
 	    mv autogen.sh autogen.sh.org 
@@ -543,9 +549,9 @@ if [ -n "${MPICH+1}" ]; then
 	    chmod +x autogen.sh 
 	    mv /opt/install-autotools.sh .
 	    chmod +x install-autotools.sh 
-	    wget https://github.com/pmodels/mpich/commit/3d351d49a07b401a35cb0e9b76fb077edca64eb9.patch 
+	    wget --header "Authorization: Bearer $GH_TOKEN" https://github.com/pmodels/mpich/commit/3d351d49a07b401a35cb0e9b76fb077edca64eb9.patch 
 	    patch -p1 < 3d351d49a07b401a35cb0e9b76fb077edca64eb9.patch 
-	    cd maint/patches/optional/confdb && rm -f flang.patch &&  wget https://raw.githubusercontent.com/edoapra/exachem-container-images/main/apptainer.mpich/flang.patch ; cd ../../../../  ; pwd 
+	    cd maint/patches/optional/confdb && rm -f flang.patch &&  wget --header "Authorization: Bearer $GH_TOKEN" https://raw.githubusercontent.com/edoapra/exachem-container-images/main/apptainer.mpich/flang.patch ; cd ../../../../  ; pwd 
 	    sh ./autogen.sh
 #	    rm -f /opt/*tar*gz /opt/config.*
 	fi
@@ -589,7 +595,7 @@ cd $ORGPWD
         export OMPI_MCA_btl_vader_single_copy_mechanism=none
         export OMPI_MCA_smsc=^knem
 
-wget https://raw.githubusercontent.com/pmodels/mpich/refs/tags/v5.0.2/examples/f90/pi3f90.f90
+wget --header "Authorization: Bearer $GH_TOKEN" https://raw.githubusercontent.com/pmodels/mpich/refs/tags/v5.0.2/examples/f90/pi3f90.f90
 mpif90 pi3f90.f90 -o pi.x
 ldd pi.x
 rm -f in.txt
@@ -615,7 +621,7 @@ git clone -b ${TAMM_BRANCH} --depth 100 https://github.com/NWChemEx/TAMM.git
 cd TAMM
 #if [ \( ${GPU} = "nvidia" \) -a \(  ${ELPA} = "y" \) ]; then
 echo 'patching CMakeBuild'
- wget https://raw.githubusercontent.com/edoapra/exachem-container-images/refs/heads/pullmay/apptainer.mpich/mycmb.patch
+ wget  --header "Authorization: Bearer $GH_TOKEN" https://raw.githubusercontent.com/edoapra/exachem-container-images/refs/heads/pullmay/apptainer.mpich/mycmb.patch
 patch -p1 < mycmb.patch
 #fi
 export NO_STOP_MESSAGE=1
