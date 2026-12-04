@@ -50,6 +50,13 @@ jobs:
            eig_hash=$(grep EIGEN_GIT_TAG dep_versions.cmake|head -1|cut -d ' ' -f 2|sed 's/)//') ; \
            curl -L https://github.com/eigen-mirror/eigen/archive/${eig_hash}.tar.gz > eigen.tar.gz ; \
         fi
+        if [  -f ~/cache_libint/knem-1.1.4.tar.gz ]; then
+           echo "knem source tar found" 
+        else
+           mkdir -p ~/cache_libint
+           cd ~/cache_libint ;\
+           wget https://gitlab.inria.fr/knem/knem/uploads//4a43e3eb860cda2bbd5bf5c7c04a24b6/knem-1.1.4.tar.gz ; \
+        fi
     - name: check source caches
       run: |
         ls -lart ~/cache_libint || true
